@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <!-- NOËL · MIT · https://github.com/jackwangabc6/noel-3d -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#051632">
+  <meta name="description" content="玩得开心就行">
+  <meta property="og:title" content="Happy Holidays">
+  <meta property="og:description" content="玩得开心就行">
+  <meta property="og:type" content="website">
+  <title>Happy Holidays</title>
+  <link rel="icon" href="./assets/north.svg">
+  <link rel="preload" as="font" type="font/woff2" href="./vendor/script.woff2" crossorigin>
+  <link rel="stylesheet" href="./noel.css">
+  <link rel="stylesheet" href="./panels.css">
+  <link rel="stylesheet" href="./music.css">
+  <link rel="stylesheet" href="./photos.css">
+  <link rel="stylesheet" href="./hands.css">
+  <link rel="stylesheet" href="./lesson.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body data-mode="preview">
+  <main id="universe" aria-label="极光圣诞树">
+    <div id="depth">
+      <canvas id="winter" aria-label="可旋转缩放的 3D 圣诞树" tabindex="0"></canvas>
+      <div id="prints" aria-label="树上的照片"></div>
+    </div>
+    <header class="hud">
+      <nav aria-label="声音和显示">
+        <button id="music" class="glass circle" aria-label="音乐开关"><i data-icon="music"></i><em id="levels" aria-hidden="true"><s></s><s></s><s></s><s></s><s></s></em></button>
+      </nav>
+    </header>
+    <section id="greeting" aria-label="圣诞祝福">
+      <h1><span id="wish"></span></h1>
+      <div class="signature">
+        <span class="rule"></span>
+        <div id="name"><span></span></div>
+        <span class="rule"></span>
+      </div>
+    </section>
+    <footer class="hud">
+      <button class="quiet" id="help" aria-label="怎么玩" aria-haspopup="dialog"><i data-icon="help"></i><span>怎么玩</span></button>
+      <div class="actions">
+        <button id="light" class="gold primary" aria-label="点亮圣诞树"><i data-icon="magic"></i><span>点亮圣诞树</span></button>
+        <button id="gesture" class="glass side" aria-label="手势" aria-haspopup="dialog"><i data-icon="hand"></i><span>手势</span></button>
+      </div>
+    </footer>
+    <button id="restore" class="glass circle" hidden aria-label="显示按钮"><i data-icon="eye"></i></button>
+    <aside id="tracker" hidden>
+      <canvas width="320" height="240" aria-hidden="true"></canvas>
+      <button id="camera-off" aria-label="关闭手势"><i data-icon="close"></i></button>
+      <div id="aperture" aria-hidden="true"><i></i></div>
+      <span id="recognition" role="status">把手举到镜头前</span>
+    </aside>
+    <div id="cursor" hidden></div>
+  </main>
+  <section id="lesson" aria-label="手势怎么动" hidden>
+    <canvas id="lesson-hand" aria-hidden="true"></canvas>
+    <p id="lesson-text"></p>
+    <div id="lesson-marks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <button id="lesson-start" class="gold">打开摄像头，开始</button>
+    <button id="lesson-touch">不开摄像头，用手指玩</button>
+    <small>画面只在你的设备上识别，不会上传</small>
+  </section>
+  <section id="focus" aria-label="查看照片" aria-modal="true" role="dialog" hidden>
+    <div id="focus-veil"></div>
+    <figure id="enlarged"><img alt="放大的照片"><figcaption></figcaption></figure>
+    <div id="focus-controls">
+      <button id="prev-photo" class="glass circle" aria-label="上一张"><i data-icon="left"></i></button>
+      <button id="return-photo" class="glass"><i data-icon="close"></i>放回树上</button>
+      <button id="next-photo" class="glass circle" aria-label="下一张"><i data-icon="right"></i></button>
+    </div>
+  </section>
+  <dialog id="sheet" aria-labelledby="sheet-title">
+    <section class="glass panel">
+      <div class="panel-heading">
+        <h2 id="sheet-title"></h2>
+        <button id="dismiss" class="plain circle" aria-label="关闭"><i data-icon="close"></i></button>
+      </div>
+      <div id="inside"></div>
+    </section>
+  </dialog>
+  <div id="notice" role="status" aria-live="polite" hidden></div>
+  <div id="loading"><img src="./assets/north.svg" width="44" height="44" alt=""><p></p></div>
+  <noscript>请开启 JavaScript 后再打开。</noscript>
+</body>
+</html>
