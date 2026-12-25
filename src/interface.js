@@ -5,7 +5,7 @@ export const $=id=>document.getElementById(id)
 const storageKey='christmas-gift.settings.v1'
 const defaults={
   name:gift.to,wish:gift.wish,volume:.66,music:true,fx:true,track:'wish',
-  look:'silver',rotationGain:tuning.rotationGain.initial,spreadGain:tuning.spreadGain.initial,
+  look:'joy',rotationGain:tuning.rotationGain.initial,spreadGain:tuning.spreadGain.initial,
   showCamera:true, auto:true, fireworks:true, reduced:matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 function settings() {
@@ -18,7 +18,7 @@ function settings() {
     parsed.name=gift.to
     parsed.wish=gift.wish
     parsed.volume=Math.max(0,Math.min(1,parsed.volume))
-    parsed.look=parsed.look==='joy'?'joy':'silver'
+    parsed.look='joy'
     for(const key of Object.keys(tuning))parsed[key]=gain(key,parsed[key])
     return parsed
   } catch { return {...defaults} }

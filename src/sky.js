@@ -9,7 +9,7 @@ const vertex=`
     gl_Position=vec4(position.xy,0.,1.);
   }
 `
-// A stationary landscape, dynamic curtains of light above it, reflected light in the snow.
+// A still painting of a Caribbean evening. Only the water moves, and light from the tree falls on the sand.
 // All custom passes use display-referred RGB, preserving very fine blue and gold sparks.
 const sky=globals+`
   varying vec2 vUv;
@@ -18,84 +18,52 @@ const sky=globals+`
   uniform vec2 floorPoint;
   uniform vec3 flareA,flareB;
 
-  vec3 polarLight(vec2 p,vec3 night){
-    float x=p.x;
-    float t=wind*.16;
-    float mask=smoothstep(.55,.96,p.y);
-    float curve=.816+.08*sin(4.4*x+t*.8)+.047*sin(8.3*x-t*.58)+.025*cos(16.2*x+t);
-    float u=x+.036*sin(x*19.+t*.6)+.028*sin(t+7.1*x)+p.y*.079;
-    float ray=sin(530.*u+t)+.68*sin(261.*u+t*1.9)+.92*cos(125.*u-t);
-    float f=p.y-curve;
-    float arc=smoothstep(-.047,.018,f)*exp(-abs(f)*12.5);
-    float sheet=arc*(.67+.102*ray+.15*sin(73.*u+t));
-    float shimmer=clamp((night.g-night.r)*2.,0.,1.);
-    vec3 band=mix(vec3(.025,.39,.335),vec3(.19,.13,.46),smoothstep(.03,.16,f));
-    return (night*(1.+(.16*sin(u*31.+t*2.2)+.077*ray)*shimmer*mask)
-      +band*sheet*.42*mask);
-  }
   void main(){
     vec2 p=vUv;
     vec2 tc=p;
     float aspect=screen.x/screen.y;
-    if(silver>.5){
-      // A cool treatment of the project's own two landscape plates.
-      float ref=portrait>.5?.52:1.78;
-      tc.x=.5+(tc.x-.5)*clamp(aspect/ref,.82,1.);
-      float horizon=portrait>.5?.348:.26;
-      tc.y=p.y<floorPoint.y?p.y*horizon/floorPoint.y:
-        horizon+(p.y-floorPoint.y)*(1.-horizon)/(1.-floorPoint.y);
-      vec3 landscape=texture2D(plate,tc).rgb;
-      vec3 baseColor=polarLight(p,landscape)*vec3(.46,.63,.69);
-      baseColor*=.58+.42*smoothstep(0.,.45,p.y);
-      baseColor*=1.-.26*exp(-7.*abs(p.x-.5));
-      baseColor+=vec3(.004,.013,.032);
-      vec2 groundUV=(p-floorPoint)*vec2(aspect,1.);
-      float d=length(groundUV*vec2(1.,5.35));
-      vec2 axis=groundUV-vec2(0.,.29);
-      float light=smoothstep(.02,.53,grow)*(1.-spread);
-      vec3 pool=vec3(.56,.74,1.)*(.18*exp(-d*7.)+.035*exp(-abs(d-.19)*21.));
-      vec3 haze=vec3(.069,.083,.15)*exp(-5.3*length(axis*vec2(1.36,.69)));
-      baseColor+=(pool+haze)*light;
-      baseColor+=vec3(.17,.24,.39)*exp(-d*9.)*(rise+flash);
-      baseColor+=vec3(.11,.085,.14)*spread*exp(-6.1*length(axis));
-      gl_FragColor=vec4(baseColor,1.);
-      return;
-    }
-    float wide=portrait>.5?.52:1.78;
-    float crop=clamp(aspect/wide,portrait>.5?.986:.8,1.);
-    tc.x=.5+(tc.x-.5)*crop;
-    float horizon=portrait>.5?.348:.26;
-    tc.y=mix(tc.y*horizon/floorPoint.y,
-      horizon+(tc.y-floorPoint.y)*(1.-horizon)/(1.-floorPoint.y),
-      smoothstep(floorPoint.y-.06,floorPoint.y+.06,tc.y));
-    vec3 col=texture2D(plate,tc).rgb;
+    float wide=portrait>.5?.4865:1.778;
+    // Never stretch: on tall or narrow windows the sides are cropped instead.
+    tc.x=.5+(tc.x-.5)*min(1.,aspect/wide);
+    float ground=portrait>.5?.348:.26;
+    tc.y=p.y<floorPoint.y?p.y*ground/floorPoint.y:
+      ground+(p.y-floorPoint.y)*(1.-ground)/(1.-floorPoint.y);
+    float skyline=portrait>.5?.445:.415;
+    float beach=portrait>.5?.4:.312;
+    float sea=smoothstep(beach,beach+.012,tc.y)*(1.-smoothstep(skyline-.006,skyline,tc.y));
+    // Only blue water moves: the hut, trunks, lights and foam in front of it stay put.
+    vec3 still=texture2D(plate,tc).rgb;
+    sea*=smoothstep(.06,.2,still.b-still.r);
+    float near=clamp((skyline-tc.y)/(skyline-beach),0.,1.);
+    vec2 swell=vec2(sin(tc.y*mix(1900.,620.,near)+wind*1.5+sin(tc.x*23.)*2.),
+      sin(tc.x*41.+wind*.9+tc.y*300.))*vec2(.0016,.0011)*(.25+near)*sea;
+    vec3 col=texture2D(plate,tc+swell).rgb;
+    float bright=smoothstep(.42,.85,min(col.r,col.b));
+    col*=1.+sea*bright*.5*sin(wind*2.6+tc.x*310.+tc.y*970.);
+    // Evening exposure, darker right behind the tree so that it carries the light.
+    // Moon and string lights keep their full glow.
+    float shine=smoothstep(.83,1.,col.g)*smoothstep(beach,beach+.02,tc.y);
+    col*=mix(vec3(.7,.69,.75),vec3(1.12,1.08,1.),shine);
     vec2 uv=(p-.5)*vec2(aspect,1.);
-    col=polarLight(p,col);
-    col*=vec3(.86,.88,.957);
-    float vin=dot((p-.5)*vec2(1.,.87),(p-.5)*vec2(1.,.87));
-    col*=1.-.52*vin;
-    col*=.49+.51*smoothstep(0.,.34,p.y);
-    col*=1.-.34*smoothstep(.89,1.,p.y);
     vec2 base=(p-floorPoint)*vec2(aspect,1.);
-    float d=length(base*vec2(1.,5.7));
-    vec3 gold=vec3(1.,.676,.299);
-    vec3 pool=mix(vec3(.48,.791,1.),gold,warmth);
-    float energy=smoothstep(.02,.44,grow)*(1.-spread);
-    float haze=exp(-5.8*length(vec2(uv.x*1.42,uv.y-.018)));
-    col+=vec3(.028,.135,.22)*haze*energy;
+    vec2 axis=base-vec2(0.,.29);
+    col*=1.-.5*exp(-7.5*dot(axis*vec2(1.5,.86),axis*vec2(1.5,.86)));
+    col*=.56+.44*smoothstep(0.,.34,p.y);
+    col*=1.-.25*smoothstep(.86,1.,p.y);
+    float d=length(base*vec2(1.,5.5));
+    float energy=smoothstep(.02,.48,grow)*(1.-spread);
+    vec3 lamp=mix(vec3(1.,.72,.4),vec3(.86,.86,1.),silver*.55);
+    col+=lamp*(.24*exp(-d*7.5)+.05*exp(-abs(d-.19)*20.))*energy;
+    col+=lamp*.3*exp(-d*9.)*(rise+flash);
     if(spread>.002){
-      float dist=length(base-vec2(0.,.299));
-      col*=1.-.225*spread;
-      col+=spread*(vec3(.267,.144,.454)*exp(-dist*4.5)+gold*exp(-dist*18.)*.54);
+      float dist=length(axis);
+      col*=1.-.34*spread;
+      col+=spread*(vec3(.17,.08,.2)*exp(-dist*5.)+vec3(1.,.67,.36)*exp(-dist*17.)*.3);
     }
-    col*=1.-.56*(1.-smoothstep(.06,.24,d))*energy;
-    col+=pool*(.37*exp(-d*12.)+.133*exp(-abs(d-.176)*18.))*(energy+.49*flash);
-    col+=gold*rise*.26*exp(-d*9.);
-    col+=vec3(.68,.776,1.)*exp(-length(base*vec2(1.,2.43))*11.)*energy*.22;
     vec2 qA=(p-flareA.xy)*vec2(aspect,1.);
     vec2 qB=(p-flareB.xy)*vec2(aspect,1.);
-    col+=vec3(.48,.341,.237)*flareA.z*exp(-length(qA)*6.78);
-    col+=vec3(.359,.407,.495)*flareB.z*exp(-length(qB)*6.45);
+    col+=vec3(.3,.21,.15)*flareA.z*exp(-length(qA)*6.78);
+    col+=vec3(.22,.25,.31)*flareB.z*exp(-length(qB)*6.45);
     gl_FragColor=vec4(col*intensity,1.);
   }
 `
@@ -109,7 +77,7 @@ export function scenicBackdrop(scene, uniforms) {
   mesh.renderOrder=-100
   scene.add(mesh)
   const load=(phone,look)=>{
-    const url=picture(phone?'polar-mobile':'polar-night')
+    const url=picture(phone?'beach-phone':'beach-wide')
     if(!cache.has(url))cache.set(url,mapLoader.loadAsync(url).catch(e=>{cache.delete(url);throw e}))
     return cache.get(url)
   }

@@ -47,7 +47,7 @@ dialog[open] .panel{animation:panel-open .32s cubic-bezier(.2,.65,.25,1)}
 .form label{font-size:13px;color:#f0f4fa}
 input[type=text]{display:block;margin-top:7px;border:1px solid #c8dbfc36;outline:none;color:white;background:#010b1f63;border-radius:13px;width:100%;height:46px;font-size:16px;padding:0 14px;transition:border-color .2s,box-shadow .2s;user-select:text}
 input[type=text]:focus{border-color:#ffe3a1b3;box-shadow:0 0 0 3px #ffe3a113}
-.edit-preview{text-align:center;border:1px solid var(--hair);border-radius:16px;background:linear-gradient(#06142ca6,#041327cb),url('./assets/polar-night.png') center 40% / cover;min-height:94px;display:grid;align-content:center;gap:4px;padding:14px 8px}
+.edit-preview{text-align:center;border:1px solid var(--hair);border-radius:16px;background:linear-gradient(#06142ca6,#041327cb),url('./assets/beach-wide.jpg') center 40% / cover;min-height:94px;display:grid;align-content:center;gap:4px;padding:14px 8px}
 #inside .edit-preview p{font:400 34px/1.25 Vibes,KaiTi,serif;letter-spacing:0;color:var(--ivory);overflow-wrap:anywhere}
 .edit-preview span{color:#ffe0a2;font:italic 500 23px/1.2 Noel,Georgia,serif;overflow-wrap:anywhere}
 .help-list{display:grid;gap:15px;margin:2px 0 17px}

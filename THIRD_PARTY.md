@@ -1,6 +1,6 @@
 # Credits and redistribution
 
-The [MIT license](LICENSE) covers this project's own code and arrangements, and any rights we hold in the accompanying artwork. NOËL was developed with AI assistance. The two aurora landscapes and three sample photos were generated for the project. The previews are captures of this scene. No rights in user imports or third-party material are granted by that license.
+The [MIT license](LICENSE) covers this project's own code and arrangements, and any rights we hold in the accompanying artwork. NOËL was developed with AI assistance. The two beach backdrops in this version are original paintings made with `tools/paint_beach.py`. The previews are captures of this scene. No rights in user imports or third-party material are granted by that license.
 
 | Component | Terms and source |
 | --- | --- |

@@ -1,7 +1,7 @@
 /* No panel: the lesson happens in the same night sky as the tree. */
 #lesson{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;
   padding:max(20px,env(safe-area-inset-top)) 24px max(28px,env(safe-area-inset-bottom));text-align:center;color:#f3f7ff;
-  background:radial-gradient(circle at 50% 42%,#04102acc,#030b1ff2 75%)}
+  background:radial-gradient(circle at 50% 42%,#04102a9c,#030b1fd9 78%)}
 #lesson[hidden]{display:none}
 #lesson-hand{width:min(320px,74vw,44dvh);aspect-ratio:1;cursor:pointer}
 #lesson-text{min-height:1.6em;margin:18px 0 14px;font-size:clamp(18px,5vw,22px);line-height:1.6;letter-spacing:.05em}

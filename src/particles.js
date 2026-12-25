@@ -235,19 +235,19 @@ const vAtmosphere=globals+`
     float size=trait.w;
     vec2 p=position.xy;
     vec2 aspect=vec2(screen.y/screen.x,1.);
-    #ifdef FLAKES
-      float speed=.025+.116*depth*depth;
+    #ifdef FIREFLIES
+      // Warm motes wander up from the sand and blink, thinning out towards the sky.
       float t=wind*(.52+.48*seed);
-      p.y=fract(p.y-t*speed);
-      p.x=fract(p.x+(.023*sin(.69*t+phase)+.03*sin(.73*p.y+phase+t*.46)+t*.012)*aspect.x);
-      p=p*1.084-.042;
-      float focus=1.-smoothstep(.69,.994,depth);
-      float a=.48+.5*focus;
-      glow=(.47+.42*sin(t*1.24+phase)*sin(t*1.24+phase))*a*(.53+.47*seed);
-      softness=.39+.61*(1.-focus);
-      hue=mix(vec3(.63,.794,.99),vec3(1.),seed);
+      float climb=fract(p.y+t*(.006+.012*depth));
+      p.y=climb*.74;
+      p.x=fract(p.x+(.05*sin(.37*t+phase)+.022*sin(1.1*t+phase*2.7))*aspect.x);
+      p.y+=.014*sin(.9*t+phase*3.);
+      float blink=pow(.5+.5*sin(t*(1.1+seed)+phase*4.),2.4);
+      glow=blink*(.42+.4*seed)*smoothstep(0.,.08,climb)*(1.-smoothstep(.62,1.,climb));
+      softness=.72;
+      hue=mix(vec3(1.,.72,.32),vec3(1.,.9,.58),seed);
       ray=0.;
-      gl_PointSize=max(1.,pixel*(1.48+depth*depth*5.+(1.-focus)*10.)*(.65+.8*size));
+      gl_PointSize=max(1.,pixel*(3.2+depth*6.5)*(.7+.6*size));
     #else
       float tw=.5+.5*sin(wind*(.8+phase*.23)+phase*3.);
       glow=(.28+.51*tw)*(.49+seed*.75);
@@ -276,20 +276,20 @@ const fAtmosphere=`
 `
 export function atmosphere(scene, uniforms) {
   const rand=random(1994),layers=[]
-  for(const snow of [false,true]) {
+  for(const fireflies of [false,true]) {
     const position=[],trait=[]
-    const count=snow?720:860
+    const count=fireflies?120:520
     for(let i=0;i<count;i++){
-      position.push(rand(),snow?rand():.38+.62*rand(),rand())
+      position.push(rand(),fireflies?rand():.6+.4*rand(),rand())
       trait.push(rand(),rand()**2,rand()*TAU,rand())
     }
     const geo=attributes({position:new Float32Array(position),trait:new Float32Array(trait)},{position:3,trait:4})
     const stars=new T.Points(geo,new T.ShaderMaterial({
-      defines:snow?{FLAKES:1}:{},vertexShader:vAtmosphere,fragmentShader:fAtmosphere,uniforms,
+      defines:fireflies?{FIREFLIES:1}:{},vertexShader:vAtmosphere,fragmentShader:fAtmosphere,uniforms,
       transparent:true,depthTest:false,depthWrite:false,blending:T.AdditiveBlending
     }))
     stars.frustumCulled=false
-    stars.renderOrder=snow?12:-20
+    stars.renderOrder=fireflies?12:-20
     scene.add(stars)
     layers.push({geo,count})
   }

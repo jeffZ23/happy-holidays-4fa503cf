@@ -82,7 +82,7 @@ export class Stage {
     this.u.floorPoint.value.set(.5,1-this.view.base)
     this.setSize(scale)
     try { await this.selectLook(this.desired) }
-    catch { this.onError?.('森林没加载出来，刷新一下试试。') }
+    catch { this.onError?.('海滩没加载出来，刷新一下试试。') }
   }
   setSize(custom=0) {
     const {width:w,height:h,phone}=this.view

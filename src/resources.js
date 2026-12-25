@@ -1,5 +1,5 @@
 export function picture(name){
-  return new URL('../assets/'+name+'.png',import.meta.url).href
+  return new URL('../assets/'+name+'.jpg',import.meta.url).href
 }
 export function ensembleUrl(){
   return new URL('../assets/ensemble.mp3',import.meta.url).href
