@@ -104,11 +104,10 @@ export function bind(app) {
     m.magnify(m.targetZoom*Math.exp(-e.deltaY*(e.deltaMode?.045:.00127)))
   },{passive:false})
   window.addEventListener('blur',release)
-  $('help').onclick=()=>app.learn()
+  $('help').onclick=()=>app.learn(!!(app.hands?.active||app.hands?.busy))
   $('restore').onclick=()=>app.immersive(false)
   $('light').onclick=()=>app.act()
   $('music').onclick=()=>app.music()
-  $('gesture').onclick=()=>app.gestures()
   document.addEventListener('keydown',e=>{
     if(sheet.open || !$('lesson').hidden || e.ctrlKey || e.metaKey || e.altKey || e.isComposing)return
     if(app.focused){

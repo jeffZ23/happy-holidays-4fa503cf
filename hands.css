@@ -6,7 +6,6 @@
 #inside #camera-state:not(:empty){margin:12px 0;color:var(--gold)}
 #tracker{position:absolute;z-index:9;right:var(--edge);top:calc(var(--top) + 68px);border-radius:16px;background:#03152b9e;box-shadow:0 6px 30px #0002;border:1px solid #fff3;width:150px;user-select:none;backdrop-filter:blur(15px)}
 #tracker canvas{width:100%;display:block;aspect-ratio:4/3;border-radius:15px 15px 0 0}
-#camera-off{z-index:1}
 .preview-panel{margin-top:14px}
 .preview-body{display:flex;align-items:center;gap:12px;margin-top:7px}
 #preview-sample{width:35%;max-width:128px;aspect-ratio:4/3;border-radius:13px;background:#020c1c;box-shadow:0 0 0 1px var(--hair)}
@@ -22,8 +21,6 @@
 body:has(#sheet[open] #preview-sample:not([hidden])) #tracker{visibility:hidden}
 @media(max-width:365px){.preview-choices span{font-size:12px;gap:3px}.preview-choices svg{width:14px;height:14px}}
 #recognition{padding:5px 4px 9px;min-height:28px;text-align:center;color:#fff0cf;display:block;font-size:12px}
-#camera-off{position:absolute;right:-5px;top:-5px;width:31px;height:31px;border:1px solid #eee5;border-radius:50%;background:#0c1e36;color:#fff}
-#camera-off svg{width:15px;height:15px}
 #cursor{position:absolute;left:-16px;top:-16px;width:32px;height:32px;border-radius:50%;border:1.5px solid #ffedb7;box-shadow:0 0 22px #ffdf823d,inset 0 0 8px #ffdf8266;transition:transform .073s linear;z-index:10;pointer-events:none}
 #cursor:before{content:"";position:absolute;width:4px;height:4px;left:50%;top:50%;transform:translate(-50%,-50%);background:white;border-radius:50%;box-shadow:0 0 10px #ffdd94}
 #cursor.pinch{background:#ffdf8270}

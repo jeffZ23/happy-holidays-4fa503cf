@@ -5,15 +5,15 @@
 #lesson[hidden]{display:none}
 #lesson-hand{width:min(320px,74vw,44dvh);aspect-ratio:1;cursor:pointer}
 #lesson-text{min-height:1.6em;margin:18px 0 14px;font-size:clamp(18px,5vw,22px);line-height:1.6;letter-spacing:.05em}
-#lesson-marks{display:flex;gap:9px;margin-bottom:34px}
-#lesson-marks i{width:5px;height:5px;border-radius:50%;background:#fff;opacity:.28;transition:opacity .3s}
-#lesson-marks i.on{opacity:1}
+#lesson-marks{display:flex;gap:8px;margin-bottom:30px}
+#lesson-marks button{min-width:64px;height:44px;padding:0 12px;border-radius:22px;font-size:15px;letter-spacing:.06em;color:#a9bbd8;transition:color .3s,background .3s}
+#lesson-marks button.on{color:#fff;background:#cfe2ff2b}
 #lesson-start{min-width:210px}
-#lesson-touch{height:44px;margin-top:10px;font-size:14px;color:#cfdcf2;letter-spacing:.04em}
-#lesson small{margin-top:6px;font-size:12px;color:#a9bbd8}
+#light{display:none}
+#lesson small{max-width:330px;min-height:3.2em;margin-top:14px;line-height:1.6;font-size:12px;color:#a9bbd8}
 .learning #greeting,.learning .hud{opacity:0;visibility:hidden}
 header nav{margin-left:auto}
 #music.off{opacity:.5}
-@media(max-height:480px){#lesson-text{margin:4px 0}#lesson-marks{margin-bottom:10px}#lesson small{display:none}}
+@media(max-height:480px){#lesson-text{margin:4px 0}#lesson-marks{margin-bottom:10px}#lesson small{margin-top:4px;min-height:0}}
 body:not([data-mode=preview]) #help{position:static;width:44px}
 @media(min-width:901px){body:not([data-mode=preview]) #help{width:auto}}

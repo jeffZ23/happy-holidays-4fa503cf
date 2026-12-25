@@ -16,8 +16,12 @@ const beat=t=>t<.2?0:t<.42?ease((t-.2)/.22):t<.68?1:t<.9?1-ease((t-.68)/.22):0
 
 const steps=[
   {text:'握拳是树，张开手就散成星星',draw:(d,t)=>d.hand(fist,open,beat(t))},
-  {text:'手左右移，树跟着转',draw:(d,t)=>d.hand(open,open,0,Math.sin(t*Math.PI*2)*.15,.76)},
-  {text:'两只手拉开，凑近看',draw:(d,t)=>{const x=.19+.09*wave(t);d.hand(open,open,0,-x,.44);d.hand(open,open,0,x,.44,true)}},
+  // A quick bright swipe, then a slow faint return: only the first one turns the tree.
+  {text:'往一边挥，树跟着转，收手不会倒转',draw:(d,t)=>{
+    const u=t*2%1,back=u>.45
+    const x=u<.2?0:u<.45?ease((u-.2)/.25):1-ease((u-.45)/.55)
+    d.hand(open,open,0,.14-.28*x,.72,false,back?.4:1)}},
+  {text:'两手由近拉开是放大，由远合拢是缩小',draw:(d,t)=>{const x=.19+.09*wave(t);d.hand(open,open,0,-x,.44);d.hand(open,open,0,x,.44,true)}},
   {text:'捏一下，拿起一张照片',draw:(d,t)=>{const k=beat(t);d.photo(k);d.hand(open,pinch,Math.min(1,k*1.6),.06)}}
 ]
 const LENGTH=3600
@@ -40,8 +44,8 @@ class Pen{
     this.ctx.clearRect(0,0,this.size,this.size)
     this.alpha=alpha
   }
-  hand(a,b,k,dx=0,scale=.86,flip=false){
-    const s=this.size
+  hand(a,b,k,dx=0,scale=.86,flip=false,glow=1){
+    const s=this.size,alpha=this.alpha*glow
     const pts=a.map(([x,y],i)=>{
       x+=(b[i][0]-x)*k;y+=(b[i][1]-y)*k
       return [(.5+dx+(flip?-1:1)*(x-.5)*scale)*s,(.52+(y-.52)*scale)*s]
@@ -59,14 +63,14 @@ class Pen{
     palm.forEach((i,n)=>n?g.lineTo(...pts[i]):g.moveTo(...pts[i]))
     g.closePath();g.fill();g.stroke()
     const c=this.ctx
-    c.globalAlpha=.2*this.alpha
+    c.globalAlpha=.2*alpha
     c.drawImage(this.layer,0,0,s,s)
-    c.globalAlpha=.5*this.alpha
+    c.globalAlpha=.5*alpha
     c.strokeStyle='#dcebff';c.lineWidth=1
     c.beginPath()
     for(const [i,j] of bones){c.moveTo(...pts[i]);c.lineTo(...pts[j])}
     c.stroke()
-    c.globalAlpha=this.alpha
+    c.globalAlpha=alpha
     c.fillStyle='#fff';c.shadowColor='#8fc0ff';c.shadowBlur=12
     pts.forEach(([x,y],i)=>{
       c.beginPath();c.arc(x,y,(i%4===0&&i?3.6:2.1)*Math.sqrt(scale),0,7);c.fill()
@@ -89,15 +93,17 @@ class Pen{
 export function lesson(onStart){
   const host=$('lesson'),caption=$('lesson-text'),marks=[...$('lesson-marks').children]
   const pen=new Pen($('lesson-hand'))
-  let index=-1,began=0,raf=0
+  const note=$('lesson-note'),go=$('lesson-start'),privacy=note.textContent
+  let index=-1,began=0,raf=0,chosen=false,running=false
   const show=(i,now)=>{
     index=i;began=now
     caption.textContent=steps[i].text
-    marks.forEach((m,n)=>m.classList.toggle('on',n===i))
+    marks.forEach((m,n)=>{m.classList.toggle('on',n===i);m.setAttribute('aria-pressed',n===i)})
   }
   const frame=now=>{
     raf=requestAnimationFrame(frame)
-    if(index<0||now-began>LENGTH)show((index+1)%steps.length,now)
+    if(index<0)show(0,now)
+    else if(now-began>LENGTH)show(chosen?index:(index+1)%steps.length,now)
     const t=Math.max(0,(now-began)/LENGTH)
     const alpha=Math.min(1,t/.08,(1-t)/.08)
     pen.clear(Math.max(0,alpha))
@@ -111,15 +117,29 @@ export function lesson(onStart){
     document.body.classList.remove('learning')
     $('universe').inert=false
   }
-  $('lesson-hand').onclick=()=>show((index+1)%steps.length,performance.now())
-  $('lesson-start').onclick=()=>{close();onStart(true)}
-  $('lesson-touch').onclick=()=>{close();onStart(false)}
-  return ()=>{
+  // A picked move keeps repeating until another one is picked.
+  const pick=i=>{chosen=true;show(i,performance.now())}
+  marks.forEach((m,i)=>{m.onclick=()=>pick(i)})
+  $('lesson-hand').onclick=()=>pick((index+1)%steps.length)
+  go.onclick=async()=>{
+    if(running){close();return}
+    go.disabled=true
+    note.textContent='请允许使用摄像头'
+    const problem=await onStart()
+    go.disabled=false
+    note.textContent=problem||privacy
+    if(!problem)close()
+  }
+  return (active=false,problem='')=>{
+    running=active
+    go.textContent=active?'继续玩':'打开摄像头，开始'
+    note.textContent=problem||privacy
     if(raf)return
+    chosen=false
     host.hidden=false
     document.body.classList.add('learning')
     $('universe').inert=true
     raf=requestAnimationFrame(frame)
-    $('lesson-start').focus({preventScroll:true})
+    go.focus({preventScroll:true})
   }
 }

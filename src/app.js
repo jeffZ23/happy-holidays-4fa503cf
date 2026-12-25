@@ -43,12 +43,13 @@ class Noel {
     document.addEventListener('visibilitychange',()=>{
       this.last=performance.now()
       if(document.hidden)this.hands?.stop()
+      else if(this.playing)this.camera().then(problem=>{if(problem&&!document.hidden)this.askCamera(problem)})
       this.audio?.visibility(document.hidden||this.exporting||!!($('finished-film')&&!$('finished-film').paused))
     })
     document.addEventListener('pointerdown',()=>{if(!this.exporting&&!$('finished-film'))this.audio?.unlock()},{passive:true})
     document.addEventListener('keydown',()=>this.audio?.unlock(),{once:true})
     window.addEventListener('pagehide',()=>this.hands?.stop())
-    this.learn=lesson(camera=>this.enter(camera))
+    this.learn=lesson(()=>this.enter())
     this.learn()
     document.body.classList.add('ready')
   }
@@ -148,20 +149,23 @@ class Noel {
     document.body.classList.toggle('immersive',on)
     $('restore').hidden=!on
   }
-  // The tree lights up once the permission prompt is out of the way.
-  async enter(camera){
-    if(camera)await this.gestures(true)
+  // Hands are the way in: the tree lights up once the camera is on.
+  async enter(){
+    const problem=await this.camera()
+    if(problem)return problem
+    this.playing=true
     if(this.m.mode==='preview')this.play()
+    return ''
   }
   music(){this.audio?.toggle()}
-  async gestures(on){
+  async camera(){
     if(!this.hands){
       const { Hands }=await import('./hands.js')
       this.hands=new Hands(this)
     }
-    if(!on&&(this.hands.active||this.hands.busy))this.hands.stop()
-    else if(!this.hands.active&&!this.hands.busy)await this.hands.start()
+    return this.hands.active||this.hands.busy?'':this.hands.start()
   }
+  askCamera(problem){this.learn(false,problem)}
 }
 
 export const app=new Noel()

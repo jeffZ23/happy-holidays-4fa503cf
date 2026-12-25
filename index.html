@@ -45,13 +45,11 @@
       <button class="quiet" id="help" aria-label="怎么玩" aria-haspopup="dialog"><i data-icon="help"></i><span>怎么玩</span></button>
       <div class="actions">
         <button id="light" class="gold primary" aria-label="点亮圣诞树"><i data-icon="magic"></i><span>点亮圣诞树</span></button>
-        <button id="gesture" class="glass side" aria-label="手势" aria-haspopup="dialog"><i data-icon="hand"></i><span>手势</span></button>
       </div>
     </footer>
     <button id="restore" class="glass circle" hidden aria-label="显示按钮"><i data-icon="eye"></i></button>
     <aside id="tracker" hidden>
       <canvas width="320" height="240" aria-hidden="true"></canvas>
-      <button id="camera-off" aria-label="关闭手势"><i data-icon="close"></i></button>
       <div id="aperture" aria-hidden="true"><i></i></div>
       <span id="recognition" role="status">把手举到镜头前</span>
     </aside>
@@ -60,10 +58,9 @@
   <section id="lesson" aria-label="手势怎么动" hidden>
     <canvas id="lesson-hand" aria-hidden="true"></canvas>
     <p id="lesson-text"></p>
-    <div id="lesson-marks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div id="lesson-marks" role="group" aria-label="选一个动作看演示"><button>聚散</button><button>旋转</button><button>缩放</button><button>照片</button></div>
     <button id="lesson-start" class="gold">打开摄像头，开始</button>
-    <button id="lesson-touch">不开摄像头，用手指玩</button>
-    <small>画面只在你的设备上识别，不会上传</small>
+    <small id="lesson-note" role="status">画面只在你的设备上识别，不会上传</small>
   </section>
   <section id="focus" aria-label="查看照片" aria-modal="true" role="dialog" hidden>
     <div id="focus-veil"></div>

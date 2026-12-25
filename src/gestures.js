@@ -1,5 +1,6 @@
 import {clamp,mix} from './motion.js'
-import {gain,expandResponse} from './tuning.js'
+import {gain} from './tuning.js'
+import {Clutch} from './clutch.js'
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 const norm=(a,b,c)=>{
   const ax=a.x-b.x,ay=a.y-b.y
@@ -63,7 +64,11 @@ export const bones=[[0,1,2,3,4],[0,5,6,7,8],[5,9,10,11,12],[9,13,14,15,16],[13,1
 // Intent has to survive both multiple observations and a real-time interval.
 // A second, wider pinch threshold prevents a held picture from flickering.
 export class GestureState {
-  constructor(){this.reset()}
+  constructor(){
+    this.swing=new Clutch({dead:.022,margin:.07})
+    this.stretch=new Clutch({dead:.09,margin:.17})
+    this.reset()
+  }
   reset(){
     this.sx=null
     this.px=null
@@ -80,41 +85,9 @@ export class GestureState {
     this.suppressUntil=-Infinity
     this.lastTime=0
     this.missingAt=null
-    this.clearStroke()
-  }
-  clearStroke(){
-    this.stroke=null
-    this.strokeStart=0
-    this.steady=null
-    this.lastAccepted=null
-    this.samples=0
-    this.jump=0
-  }
-  follow(h,at,dt,tuning){
-    if(this.stroke==null){
-      this.stroke=this.lastAccepted=h.openness
-      this.strokeStart=at
-      this.samples=1
-      return null
-    }
-    // VIDEO tracking can report just the first palm for a frame or two when
-    // a second hand enters. Debounce only a hard discontinuity, never a ramp.
-    const step=h.openness-this.lastAccepted
-    if(Math.abs(step)>.48){
-      const direction=Math.sign(step)
-      this.jump=Math.sign(this.jump)===direction?this.jump+direction:direction
-      if(Math.abs(this.jump)<3)return null
-    }
-    this.jump=0
-    this.lastAccepted=h.openness
-    const distance=Math.abs(h.openness-this.stroke)
-    const speed=8+16*clamp(distance*4)
-    this.stroke=mix(this.stroke,h.openness,1-Math.exp(-dt*speed))
-    if(++this.samples<3||at-this.strokeStart<38)return null
-    const value=expandResponse(this.stroke,tuning.spreadGain)
-    const goal=value<.012?0:value>.988?1:value
-    if(this.steady===null||goal===0||goal===1||Math.abs(this.steady-goal)>.009)this.steady=goal
-    return this.steady
+    this.muted=false      // an open palm left over from a photo or a zoom is not a request to scatter
+    this.swing.reset()
+    this.stretch.reset()
   }
   update(landmarks,at,aspect=4/3,zoom=1,tuning={}) {
     const out={action:null,rotate:0,scale:null,spread:null,aim:null,status:'把手举到镜头前'}
@@ -124,8 +97,7 @@ export class GestureState {
     this.lastTime=at
     if(!hands.length){
       this.candidate=''
-      this.jump=0
-      if(at-this.lastSeen>155){this.sx=null;this.clearStroke()}
+      if(at-this.lastSeen>155){this.sx=null;this.swing.reset()}
       if(at-this.lastSeen>335){
         if(this.held)out.action='release'
         this.reset()
@@ -138,15 +110,19 @@ export class GestureState {
       this.held=this.touching=false
       this.candidate=this.pose=''
       this.sx=null
-      this.clearStroke()
+      this.swing.reset()
+      this.muted=true
       const separation=Math.hypot((hands[0].x-hands[1].x)*aspect,hands[0].y-hands[1].y)
       if(!this.reference||this.missingAt!==null&&at-this.missingAt>225){
-        this.reference={initial:Math.max(separation,.125),zoom}
+        this.reference={zoom}
         this.filtered=separation
+        this.stretch.reset()
       }
       this.missingAt=null
       this.filtered=mix(this.filtered,separation,1-Math.exp(-dt*11.5))
-      out.scale=clamp(this.reference.zoom*(this.filtered/this.reference.initial)**.84,.68,1.74)
+      // Clamp as it accumulates, so the next stroke responds at once from either limit.
+      const stretch=this.stretch.step(Math.log(Math.max(this.filtered,.125)),at)
+      out.scale=this.reference.zoom=clamp(this.reference.zoom*Math.exp(.84*stretch),.68,1.74)
       out.status='缩放中'
       this.suppressUntil=at+240
       return out
@@ -166,7 +142,7 @@ export class GestureState {
     this.touching=near
     if(at<this.suppressUntil){out.status='看到你的手了';return out}
     out.aim={x:clamp((this.px-.5)*1.34+.5),y:clamp((this.py-.5)*1.28+.5)}
-    const pose=near?'pinch':this.held?'release':h.fist?'fist':h.palm?'palm':'move'
+    const pose=near?'pinch':this.held?'release':h.fist||h.openness<.1?'fist':h.palm||h.openness>.86&&h.gap>.4?'palm':'move'
     if(pose!==this.candidate){this.candidate=pose;this.started=at;this.frames=1}
     else this.frames++
     const holdMs={pinch:98,release:108,palm:176,fist:154,move:134}[pose]
@@ -176,20 +152,23 @@ export class GestureState {
       if(pose==='release'){
         this.held=false
         this.suppressUntil=at+245
+        this.muted=true
         out.action='release'
       }
       if(pose==='palm')out.action='scatter'
       if(pose==='fist')out.action='gather'
     }
-    // Categorical actions are used as discrete pose notifications only.
-    // Neither event is the value that drives the geometry.
-    if(near||this.held||out.action==='release'){
-      this.clearStroke()
-    }else{
-      out.spread=this.follow(h,at,dt,tuning)
-      if(!this.jump&&Math.abs(delta)>.008&&Math.abs(delta)<.26){
-        out.rotate=clamp(delta*factor*5.45,-.24,.24)*gain('rotationGain',tuning.rotationGain)
+    if(this.pose==='fist'||this.pose==='move')this.muted=false
+    if(near||this.held||out.action==='release')this.swing.reset()
+    else if(Math.abs(delta)>=.26)this.swing.reset()   // tracking jumped to another hand
+    else{
+      const swing=this.swing.step(this.sx,at)
+      if(swing){
+        out.rotate=clamp(swing*5.45,-.24,.24)*gain('rotationGain',tuning.rotationGain)
       }
+      // Only a clear, settled fist or open palm changes the tree. A hand that relaxes
+      // halfway, or changes shape in mid-swipe, leaves it as it is.
+      if(at-this.swing.still.at>240&&!this.muted)out.spread=this.pose==='palm'?1:this.pose==='fist'?0:null
     }
     out.status= this.held?'拿着照片':near?'捏合拿起照片':Math.abs(out.rotate)>.043?'旋转中':
       out.spread===0?'握拳 · 聚拢':out.spread===1?'张开 · 散开':'看到你的手了'

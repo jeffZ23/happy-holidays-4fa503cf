@@ -1,13 +1,13 @@
-import { $,notify,prefs } from './interface.js'
+import { $,prefs } from './interface.js'
 import { GestureState } from './gestures.js'
 import { paintPreview } from './camera-preview.js'
 import { VideoReader } from './camera.js'
 
 export function reason(error){
-  if(['NotAllowedError','SecurityError'].includes(error?.name))return '没有摄像头权限。用鼠标或手指也能玩。'
-  if(['DevicesNotFoundError','NotFoundError','OverconstrainedError'].includes(error?.name))return '没找到摄像头。用鼠标或手指也能玩。'
+  if(['NotAllowedError','SecurityError'].includes(error?.name))return '要用手势玩，需要允许使用摄像头。请在浏览器设置里允许后再点一次。'
+  if(['DevicesNotFoundError','NotFoundError','OverconstrainedError'].includes(error?.name))return '这里打不开摄像头。请把链接复制到手机的 Safari 或 Chrome 里打开。'
   if(error?.name==='NotReadableError')return '摄像头可能被别的应用占用了，关掉后再试。'
-  return '手势没能启动。再试一次，或用鼠标、手指玩。'
+  return '手势没能启动，请检查网络后再点一次。'
 }
 export class Hands {
   constructor(app){
@@ -20,9 +20,9 @@ export class Hands {
     this.active=false
     this.seq=0
     this.currentTarget=-1
-    $('camera-off').onclick=()=>this.stop()
   }
-  // Resolves as soon as the camera answers. The model keeps loading behind the tree.
+  // Resolves as soon as the camera answers, with a message if it could not be opened.
+  // The model keeps loading behind the tree.
   async start(){
     const attempt=++this.seq
     this.busy=true
@@ -34,25 +34,25 @@ export class Hands {
         audio:false
       })
     }catch(e){
-      if(attempt===this.seq){this.stop();notify(reason(e),3600)}
-      return
+      if(attempt===this.seq)this.stop()
+      return reason(e)
     }
     if(attempt!==this.seq||document.hidden){
       stream.getTracks().forEach(t=>t.stop())
       if(attempt===this.seq)this.stop()
-      return
+      return '请再点一次。'
     }
     $('tracker').hidden=false
     $('recognition').textContent='马上就好…'
-    $('gesture').classList.add('active')
     this.track(stream,attempt)
+    return ''
   }
   async track(stream,attempt){
     try{
       this.reader=new VideoReader((...params)=>this.detect(...params),()=>{
         if(attempt!==this.seq)return
         this.stop()
-        notify('手势断开了，点一下“手势”重新打开。')
+        this.app.askCamera('摄像头断开了，请再点一次。')
       },()=>{
         if(this.active&&prefs.showCamera)this.refreshPreview()
       })
@@ -67,7 +67,7 @@ export class Hands {
       stream.getTracks().forEach(t=>t.stop())
       if(attempt!==this.seq)return
       this.stop()
-      notify(reason(e),3600)
+      this.app.askCamera(reason(e))
     }
   }
   stop(){
@@ -81,7 +81,6 @@ export class Hands {
     this.refreshPreview()
     $('recognition').textContent='把手举到镜头前'
     this.bar.style.transform='scaleX(0)'
-    $('gesture').classList.remove('active')
     $('cursor').hidden=true
     if(this.app.album?.handHeld)this.app.album.close()
   }
@@ -110,7 +109,7 @@ export class Hands {
     if(!m.engaged){
       if(rotate)m.rotate(rotate)
       if(scale!=null)m.magnify(scale)
-      if(result.spread!=null)this.app.expand(result.spread)
+      if(result.spread!=null&&result.spread!==m.targetSpread)this.app.scatter(result.spread===1)
     }
     this.bar.style.transform='scaleX('+m.targetSpread+')'
     if(!aim){

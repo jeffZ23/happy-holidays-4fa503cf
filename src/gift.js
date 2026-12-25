@@ -13,7 +13,6 @@ export const gift={
     {src:'photos/08.bin',caption:''},
     {src:'photos/09.bin',caption:''},
     {src:'photos/10.bin',caption:''},
-    {src:'photos/11.bin',caption:''},
-    {src:'photos/12.bin',caption:''}
+    {src:'photos/11.bin',caption:''}
   ]
 }
