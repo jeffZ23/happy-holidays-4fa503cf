@@ -66,7 +66,6 @@ export const bones=[[0,1,2,3,4],[0,5,6,7,8],[5,9,10,11,12],[9,13,14,15,16],[13,1
 export class GestureState {
   constructor(){
     this.swing=new Clutch({dead:.022,margin:.07})
-    this.stretch=new Clutch({dead:.09,margin:.17})
     this.reset()
   }
   reset(){
@@ -80,17 +79,13 @@ export class GestureState {
     this.pose=''
     this.held=false
     this.touching=false
-    this.reference=null
-    this.filtered=0
     this.suppressUntil=-Infinity
     this.lastTime=0
-    this.missingAt=null
-    this.muted=false      // an open palm left over from a photo or a zoom is not a request to scatter
+    this.muted=false      // an open palm left over from a photo is not a request to scatter
     this.swing.reset()
-    this.stretch.reset()
   }
-  update(landmarks,at,aspect=4/3,zoom=1,tuning={}) {
-    const out={action:null,rotate:0,scale:null,spread:null,aim:null,status:'把手举到镜头前'}
+  update(landmarks,at,aspect=4/3,tuning={}) {
+    const out={action:null,rotate:0,spread:null,aim:null,status:'把手举到镜头前'}
     const hands=landmarks.filter(hand=>hand?.length===21&&hand.every(p=>p&&Number.isFinite(p.x)&&
       Number.isFinite(p.y)&&Number.isFinite(p.z??0))).map(hand=>describe(hand,aspect)).filter(h=>h.size>.041)
     const dt=clamp((at-this.lastTime)/1000,.012,.18)
@@ -105,34 +100,8 @@ export class GestureState {
       return out
     }
     this.lastSeen=at
-    if(hands.length===2){
-      if(this.held)out.action='release'
-      this.held=this.touching=false
-      this.candidate=this.pose=''
-      this.sx=null
-      this.swing.reset()
-      this.muted=true
-      const separation=Math.hypot((hands[0].x-hands[1].x)*aspect,hands[0].y-hands[1].y)
-      if(!this.reference||this.missingAt!==null&&at-this.missingAt>225){
-        this.reference={zoom}
-        this.filtered=separation
-        this.stretch.reset()
-      }
-      this.missingAt=null
-      this.filtered=mix(this.filtered,separation,1-Math.exp(-dt*11.5))
-      // Clamp as it accumulates, so the next stroke responds at once from either limit.
-      const stretch=this.stretch.step(Math.log(Math.max(this.filtered,.125)),at)
-      out.scale=this.reference.zoom=clamp(this.reference.zoom*Math.exp(.84*stretch),.68,1.74)
-      out.status='缩放中'
-      this.suppressUntil=at+240
-      return out
-    }
-    if(this.reference){
-      this.missingAt??=at
-      if(at-this.missingAt<205){out.status='缩放中';return out}
-      this.reference=null
-    }
-    const h=hands[0]
+    // One hand plays. If another one shows up, stay with the hand that started.
+    const h=this.sx==null?hands[0]:hands.reduce((a,b)=>Math.abs(b.x-this.sx)<Math.abs(a.x-this.sx)?b:a)
     const factor=1-Math.exp(-dt*13)
     const delta=this.sx==null?0:h.x-this.sx
     this.sx=this.sx==null?h.x:mix(this.sx,h.x,factor)

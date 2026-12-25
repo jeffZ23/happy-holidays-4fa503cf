@@ -101,14 +101,13 @@ export class Hands {
       $('recognition').textContent='稍等…'
       return
     }
-    const result=this.state.update(points,at,aspect,m.targetZoom,prefs)
+    const result=this.state.update(points,at,aspect,prefs)
     $('recognition').textContent=result.status
-    const {action,rotate,scale,aim}=result
+    const {action,rotate,aim}=result
     if(action==='release'&&album?.handHeld)album.close()
     if(focused){cursor.hidden=true;return}
     if(!m.engaged){
       if(rotate)m.rotate(rotate)
-      if(scale!=null)m.magnify(scale)
       if(result.spread!=null&&result.spread!==m.targetSpread)this.app.scatter(result.spread===1)
     }
     this.bar.style.transform='scaleX('+m.targetSpread+')'

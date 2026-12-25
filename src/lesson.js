@@ -10,7 +10,6 @@ const pinch=change({3:[.18,.65],4:[.17,.555],6:[.28,.41],7:[.2,.43],8:[.165,.53]
 const bones=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[9,10],[10,11],[11,12],[13,14],[14,15],[15,16],[0,17],[17,18],[18,19],[19,20],[5,9],[9,13],[13,17]]
 const palm=[0,1,5,9,13,17]
 const ease=t=>t*t*(3-2*t)
-const wave=t=>.5-.5*Math.cos(t*Math.PI*2)
 // Rest, move, rest, return: easier to copy than a constant swing.
 const beat=t=>t<.2?0:t<.42?ease((t-.2)/.22):t<.68?1:t<.9?1-ease((t-.68)/.22):0
 
@@ -21,7 +20,6 @@ const steps=[
     const u=t*2%1,back=u>.45
     const x=u<.2?0:u<.45?ease((u-.2)/.25):1-ease((u-.45)/.55)
     d.hand(open,open,0,.14-.28*x,.72,false,back?.4:1)}},
-  {text:'两手由近拉开是放大，由远合拢是缩小',draw:(d,t)=>{const x=.19+.09*wave(t);d.hand(open,open,0,-x,.44);d.hand(open,open,0,x,.44,true)}},
   {text:'捏一下，拿起一张照片',draw:(d,t)=>{const k=beat(t);d.photo(k);d.hand(open,pinch,Math.min(1,k*1.6),.06)}}
 ]
 const LENGTH=3600
